@@ -70,21 +70,29 @@ def _parse_xml(xml_text: str, country: str) -> list[dict]:
             start_str = period.find("ns:timeInterval/ns:start", ns).text
             period_start = datetime.strptime(start_str, "%Y-%m-%dT%H:%MZ")
 
-            # Resolution (PT60M = hourly)
+            # Resolution: PT60M (hourly) or PT15M (15-min, standard since 2025)
             resolution = period.find("ns:resolution", ns).text
-            if resolution != "PT60M":
-                logger.warning(f"{country}: unexpected resolution {resolution}, skipping.")
+            RESOLUTION_MINUTES = {
+                "PT60M": 60,
+                "PT15M": 15,
+                "PT30M": 30,
+            }
+            if resolution not in RESOLUTION_MINUTES:
+                logger.warning(f"{country}: unsupported resolution {resolution}, skipping.")
                 continue
+
+            interval_minutes = RESOLUTION_MINUTES[resolution]
 
             for point in period.findall("ns:Point", ns):
                 position = int(point.find("ns:position", ns).text)
                 price    = float(point.find("ns:price.amount", ns).text)
-                dt_utc   = period_start + timedelta(hours=position - 1)
+                dt_utc   = period_start + timedelta(minutes=interval_minutes * (position - 1))
 
                 records.append({
-                    "country":        country,
-                    "datetime_utc":   dt_utc.strftime("%Y-%m-%d %H:%M"),
-                    "price_eur_mwh":  price,
+                    "country":           country,
+                    "datetime_utc":      dt_utc.strftime("%Y-%m-%d %H:%M"),
+                    "price_eur_mwh":     price,
+                    "resolution_min":    interval_minutes,
                 })
 
     except ET.ParseError as e:
