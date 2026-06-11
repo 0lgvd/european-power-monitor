@@ -1,4 +1,4 @@
-# 🔌 European Power Monitor
+# European Power Monitor
 
 A Python data pipeline that collects, validates, and reports on **day-ahead electricity prices** across major European bidding zones, using the [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/) — the official open data source for European electricity markets.
 
@@ -6,7 +6,7 @@ The clean output feeds directly into a **Power BI dashboard** for visual analysi
 
 ---
 
-## 🎯 Purpose
+## Purpose
 
 This project replicates the core workflow of an **Energy Data Management** team:
 
@@ -17,7 +17,26 @@ This project replicates the core workflow of an **Energy Data Management** team:
 
 ---
 
-## 🗺️ Markets Covered
+## Dashboard Preview
+
+### Page 1 — Price Trends
+Daily average prices per country over the last 7 days, with one line per market.
+
+![Price Trends](screenshots/page1_prix_tendances.png)
+
+### Page 2 — Country Comparison
+Side-by-side average price ranking and min/max volatility per bidding zone.
+
+![Country Comparison](screenshots/page2_comparaison_pays.png)
+
+### Page 3 — Data Quality
+Pipeline KPIs: total records collected, zero-price hours, anomalies detected, and data coverage per country.
+
+![Data Quality](screenshots/page3_qualite_donnees.png)
+
+---
+
+## Markets Covered
 
 | Country | Bidding Zone | EIC Code |
 |---|---|---|
@@ -31,7 +50,7 @@ This project replicates the core workflow of an **Energy Data Management** team:
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 european-power-monitor/
@@ -41,6 +60,12 @@ european-power-monitor/
 ├── validate.py          # Data validation & quality checks
 ├── report.py            # CSV + quality report export
 ├── requirements.txt     # Python dependencies
+├── european-power-monitor-dashboard.pbix  # Power BI dashboard
+│
+├── screenshots/         # Dashboard previews
+│   ├── page1_prix_tendances.png
+│   ├── page2_comparaison_pays.png
+│   └── page3_qualite_donnees.png
 │
 └── data/                # Generated outputs (not versioned)
     ├── prices_clean.csv       # Clean price data → Power BI
@@ -52,11 +77,11 @@ european-power-monitor/
 
 ---
 
-## ⚙️ Setup
+## Setup
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/YOUR_USERNAME/european-power-monitor.git
+git clone https://github.com/0lgvd/european-power-monitor.git
 cd european-power-monitor
 ```
 
@@ -68,11 +93,11 @@ pip install -r requirements.txt
 ### 3. Get your ENTSO-E API token
 - Register at [transparency.entsoe.eu](https://transparency.entsoe.eu)
 - Send an email to `transparency@entsoe.eu` with subject **"RESTful API access"**
-- Once granted, generate your token under *My Account Settings*
+- Once granted, generate your token under *My Account Settings → Web API Access*
 
 ---
 
-## 🚀 Usage
+## Usage
 
 ```bash
 # Fetch last 7 days (default)
@@ -84,21 +109,18 @@ python main.py --token YOUR_TOKEN_HERE --days 14
 
 ### Console output example
 ```
-2025-01-15 09:12:03 [INFO] ── STEP 1: COLLECTING DATA FROM ENTSO-E ──
-2025-01-15 09:12:03 [INFO]   → France (10YFR-RTE------C)
-2025-01-15 09:12:04 [INFO]      ✓ 168 hourly records retrieved.
-2025-01-15 09:12:04 [INFO]   → Germany (10Y1001A1001A83F)
-2025-01-15 09:12:05 [INFO]      ✓ 168 hourly records retrieved.
+2026-06-11 15:00:06 [INFO]   → France (10YFR-RTE------C)
+2026-06-11 15:00:06 [INFO]      ✓ 616 records retrieved.
 ...
-2025-01-15 09:12:12 [INFO] PIPELINE COMPLETE ✓
-2025-01-15 09:12:12 [INFO]   Clean prices   → data/prices_clean.csv
-2025-01-15 09:12:12 [INFO]   Records        : 1176 clean rows
-2025-01-15 09:12:12 [INFO]   Anomalies      : 0
+2026-06-11 15:01:34 [INFO] PIPELINE COMPLETE ✓
+2026-06-11 15:01:34 [INFO]   Records   : 4045 clean rows
+2026-06-11 15:01:34 [INFO]   Countries : Belgium, France, Greece, Italy_North, Netherlands, Spain
+2026-06-11 15:01:34 [INFO]   Anomalies : 0
 ```
 
 ---
 
-## 📊 Quality Checks Performed
+## Quality Checks Performed
 
 | Check | Description |
 |---|---|
@@ -106,22 +128,11 @@ python main.py --token YOUR_TOKEN_HERE --days 14
 | Duplicates | Duplicate (country, datetime) pairs |
 | Price anomalies | Prices below -500 or above 800 EUR/MWh |
 | Zero prices | Unusual zero-price hours flagged |
-| Coverage | Expected vs actual hourly records per country |
+| Coverage | Expected vs actual records per country |
 
 ---
 
-## 📈 Power BI Dashboard
-
-The dashboard (`.pbix` file) connects to the three CSV files in `data/` and includes:
-
-- **Price Trends** — hourly and daily price evolution per country
-- **Country Comparison** — side-by-side price levels and volatility
-- **Negative Prices** — occurrence and timing of below-zero prices
-- **Data Quality** — completeness, anomaly count, pipeline run summary
-
----
-
-## 🔍 Key Concepts
+## Key Concepts
 
 **Day-ahead prices** are set the day before delivery in a market auction. They are the main reference price for wholesale electricity in Europe. High prices often signal supply constraints or low renewable output; negative prices occur when there is excess generation (typically solar/wind peaks) that producers pay the grid to absorb.
 
@@ -129,6 +140,6 @@ The dashboard (`.pbix` file) connects to the three CSV files in `data/` and incl
 
 ---
 
-## 📄 License
+## License
 
 MIT — free to use and adapt.
