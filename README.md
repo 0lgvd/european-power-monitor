@@ -8,7 +8,7 @@ The clean output feeds directly into a **Power BI dashboard** for visual analysi
 
 ## Purpose
 
-This project replicates the core workflow of an **Energy Data Management** team:
+This project replicates the core workflow of an **Energy Data Management**:
 
 1. **Collect** — automated API calls to ENTSO-E for 7 European markets
 2. **Validate** — detect missing values, duplicates, price anomalies, and coverage gaps
